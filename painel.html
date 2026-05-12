@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin - Íris Perfumaria</title>
+
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      doc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // CONFIG FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyCbGDbARUnZntxxJsYSYgaiAkHo20DOZKw",
+      authDomain: "iris-perfumaria.firebaseapp.com",
+      projectId: "iris-perfumaria",
+      storageBucket: "iris-perfumaria.firebasestorage.app",
+      messagingSenderId: "1091430797783",
+      appId: "1:1091430797783:web:c7bf915b594d4a219b3b92",
+      measurementId: "G-B8SLBVY693"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // SALVAR PRODUTO
+    window.salvarProduto = async function () {
+
+      const nome = document.getElementById("nome").value;
+      const preco = document.getElementById("preco").value;
+      const categoria = document.getElementById("categoria").value;
+      const secao = document.getElementById("secao").value;
+      const status = document.getElementById("status").value;
+      const descricao = document.getElementById("descricao").value;
+      const imagem = document.getElementById("imagem").value;
+
+      if (!nome || !preco || !descricao || !imagem) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      try {
+
+        await addDoc(collection(db, "perfumes"), {
+          nome,
+          preco,
+          categoria,
+          secao,
+          status,
+          descricao,
+          imagem
+        });
+
+        alert("Perfume salvo com sucesso!");
+        carregarProdutos();
+
+      } catch (e) {
+        console.log(e);
+        alert("Erro ao salvar");
+      }
+    }
+
+    // LISTAR PRODUTOS
+    async function carregarProdutos() {
+
+      const lista = document.getElementById("listaProdutos");
+      lista.innerHTML = "";
+
+      const querySnapshot = await getDocs(collection(db, "perfumes"));
+
+      querySnapshot.forEach((docItem) => {
+
+        const p = docItem.data();
+
+        lista.innerHTML += `
+          <div class="card">
+
+            <img src="${p.imagem}">
+
+            <div class="card-content">
+
+              <h3>${p.nome}</h3>
+
+              <p>${p.descricao}</p>
+
+              <div class="categoria">${p.categoria}</div>
+
+              <div class="secao">📌 ${p.secao}</div>
+
+              <div class="preco">R$ ${p.preco}</div>
+
+              <div class="status" style="color:${p.status === 'Disponível' ? '#58d958' : '#ff5a5a'}">
+                ${p.status}
+              </div>
+
+              <button class="excluir" onclick="excluirProduto('${docItem.id}')">
+                Excluir
+              </button>
+
+            </div>
+
+          </div>
+        `;
+      });
+    }
+
+    // EXCLUIR
+    window.excluirProduto = async function (id) {
+      await deleteDoc(doc(db, "perfumes", id));
+      carregarProdutos();
+    }
+
+    carregarProdutos();
+
+  </script>
+
+  <style>
+
+    body{
+      margin:0;
+      font-family:Arial;
+      background:#0f0f0f;
+      color:#fff;
+      padding:20px;
+    }
+
+    h1{
+      text-align:center;
+      color:#c8a55b;
+    }
+
+    .form-box{
+      background:#181818;
+      padding:20px;
+      border-radius:10px;
+      margin-bottom:20px;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding:10px;
+      margin:8px 0;
+      border-radius:6px;
+      border:none;
+      background:#2a2a2a;
+      color:#fff;
+    }
+
+    button{
+      padding:10px;
+      width:100%;
+      background:#c8a55b;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+
+    .produtos{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:15px;
+    }
+
+    .card{
+      background:#181818;
+      border-radius:10px;
+      overflow:hidden;
+    }
+
+    .card img{
+      width:100%;
+      height:200px;
+      object-fit:cover;
+    }
+
+    .card-content{
+      padding:10px;
+    }
+
+    .categoria{
+      color:#c8a55b;
+    }
+
+    .secao{
+      color:#6aaeff;
+    }
+
+    .preco{
+      color:#c8a55b;
+      font-size:20px;
+      margin:10px 0;
+    }
+
+    .excluir{
+      background:#e74c3c;
+      margin-top:10px;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <h1>Painel Íris Perfumaria</h1>
+
+  <div class="form-box">
+
+    <input id="nome" placeholder="Nome do perfume">
+    <input id="preco" placeholder="Preço">
+
+    <select id="categoria">
+      <option>Árabe Masculino</option>
+      <option>Árabe Feminino</option>
+      <option>Importado Masculino</option>
+      <option>Importado Feminino</option>
+      <option>Unissex</option>
+    </select>
+
+    <select id="secao">
+      <option>Catálogo</option>
+      <option>Promoções</option>
+      <option>Ambos</option>
+    </select>
+
+    <select id="status">
+      <option>Disponível</option>
+      <option>Indisponível</option>
+    </select>
+
+    <textarea id="descricao" placeholder="Descrição"></textarea>
+
+    <input id="imagem" placeholder="URL da imagem (Postimages, etc)">
+
+    <button onclick="salvarProduto()">Salvar Perfume</button>
+
+  </div>
+
+  <h2>Produtos cadastrados</h2>
+
+  <div class="produtos" id="listaProdutos"></div>
+
+</body>
+</html>
